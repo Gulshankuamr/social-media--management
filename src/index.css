@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+/* Theme: hue badlo to poora app badlega */
+:root {
+  --hue: #1f8a5f;
+  --accent: #86efbb;
+  --accent2: #d9eab0;
+}
+[data-accent="plum"] {
+  --hue: #8a2f7a;
+  --accent: #f0a6e0;
+  --accent2: #f5cbea;
+}
+[data-accent="burgundy"] {
+  --hue: #8a2440;
+  --accent: #f4a3b6;
+  --accent2: #f6cfc4;
+}
+[data-accent="crimson"] {
+  --hue: #b02a2a;
+  --accent: #ffa8a0;
+  --accent2: #ffd3b0;
+}
+[data-accent="sunset"] {
+  --hue: #b55a1c;
+  --accent: #ffbd80;
+  --accent2: #ffe3a3;
+}
+:root,
+[data-accent] {
+  --bg: color-mix(in srgb, var(--hue) 7%, #fff);
+  --glow: color-mix(in srgb, var(--hue) 28%, #fff);
+  --glass: rgb(255 255 255/0.74);
+  --line: color-mix(in srgb, var(--hue) 18%, transparent);
+  --ink: color-mix(in srgb, var(--hue) 22%, #08100d);
+  --soft: color-mix(in srgb, var(--hue) 30%, #56605c);
+  --side: color-mix(in srgb, var(--hue) 45%, #04100a);
+  --star: color-mix(in srgb, var(--hue) 35%, transparent);
+}
+.dark {
+  --bg: color-mix(in srgb, var(--hue) 10%, #030706);
+  --glow: color-mix(in srgb, var(--hue) 65%, #000);
+  --glass: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--hue) 20%, #07100c) 72%,
+    transparent
+  );
+  --line: color-mix(in srgb, var(--accent) 14%, transparent);
+  --ink: #f3f7f5;
+  --soft: color-mix(in srgb, var(--accent) 18%, #8f9894);
+  --star: rgb(255 255 255/0.45);
+}
+@theme inline {
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-side: var(--side);
+  --color-mint: var(--accent);
+  --color-mint2: var(--accent2);
+  --color-gold: #e8c988;
+  --color-forest: #06281a;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, var(--star) 99%, transparent),
+    radial-gradient(1px 1px at 70% 60%, var(--star) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, var(--star) 99%, transparent),
+    radial-gradient(900px 500px at 50% -5%, var(--glow), transparent 70%),
+    radial-gradient(
+      600px 500px at 100% 40%,
+      color-mix(in srgb, var(--glow) 40%, transparent),
+      transparent 70%
+    );
+  background-size:
+    230px 230px,
+    310px 310px,
+    190px 190px,
+    100% 100%,
+    100% 100%;
+  background-attachment: fixed;
+}
+@utility card {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  backdrop-filter: blur(14px);
+}
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  padding: 0.6rem 0.9rem;
+  color: var(--ink);
+}
+option {
+  background: var(--bg);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--ink) !important;
+  color: var(--ink) !important;
+  caret-color: var(--ink);
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  background-color: transparent !important;
+  transition: background-color 999999s ease-in-out 0s;
+}
+
+input:autofill,
+input:autofill:hover,
+input:autofill:focus {
+  -webkit-text-fill-color: var(--ink) !important;
+  color: var(--ink) !important;
+  caret-color: var(--ink);
+  background-color: transparent !important;
+  transition: background-color 999999s ease-in-out 0s;
+}
