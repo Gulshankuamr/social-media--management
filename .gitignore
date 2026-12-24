@@ -13,7 +13,8 @@ dist-ssr
 
 # Vercel
 .vercel
-
+# README
+README.md
 # Logs
 logs
 *.log
