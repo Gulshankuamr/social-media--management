@@ -15,7 +15,7 @@ export default function Sidebar() {
   const { logout } = useAuth()
   return (
     <motion.aside animate={{ width: open ? 248 : 76 }} className="sticky top-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col gap-2 overflow-y-auto overflow-x-hidden rounded-[2.4rem] border border-line bg-white/80 p-3 shadow-xl backdrop-blur md:flex dark:bg-side dark:text-white">
-      <button aria-label="Toggle sidebar" onClick={() => setOpen(!open)} className="mb-2 flex cursor-pointer items-center gap-3"><span className={`grid size-12 shrink-0 place-items-center rounded-full font-display text-lg font-semibold ${on}`}>S</span>{open && <><span className="whitespace-nowrap font-bold">Social Studio</span><FiChevronLeft className="ml-auto" /></>}</button>
+      <button aria-label="Toggle sidebar" onClick={() => setOpen(!open)} className="mb-2 flex cursor-pointer items-center gap-3"><img src="/logo.svg" alt="Logo" className="size-12 shrink-0 rounded-full object-contain" />{open && <><span className="whitespace-nowrap font-bold">Social Studio</span><FiChevronLeft className="ml-auto" /></>}</button>
       {menu.map(({ title, path, icon: Icon, children }) => {
         const active = path === '/' ? pathname === '/' : pathname.startsWith(`/${path.split('/')[1]}`)
         const expanded = children && open && (group ? group === title : active)

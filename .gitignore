@@ -13,8 +13,20 @@ dist-ssr
 
 # Vercel
 .vercel
+
+# Docs & AI agent instructions
+AGENTS.md
+docs/
+
 # README
 README.md
+
+# Cache & coverage
+coverage
+.cache
+.eslintcache
+*.tsbuildinfo
+
 # Logs
 logs
 *.log
@@ -33,6 +45,10 @@ pnpm-debug.log*
 *.sln
 *.sw?
 
-# OS files
+# Temp & OS files
+*.tmp
+*.temp
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini

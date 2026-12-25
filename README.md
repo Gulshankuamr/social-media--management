@@ -37,7 +37,6 @@ The application follows a feature-based modular architecture to maintain separat
 src/
 ├── app/             # Global providers and configuration
 ├── auth/            # Authentication and session handling
-├── components/      # Shared application components
 ├── context/         # Global theme context
 ├── layouts/         # Authentication and dashboard layouts
 ├── modules/         # Feature-based application modules
