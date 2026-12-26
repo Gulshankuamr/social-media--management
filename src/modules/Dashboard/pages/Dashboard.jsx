@@ -1,53 +1,148 @@
 import { Link } from 'react-router'
-import { motion } from 'motion/react'
-import { FiCalendar as CalendarDays, FiPlus as Plus } from 'react-icons/fi'
+import { FiArrowRight, FiCheckCircle, FiClock, FiInbox, FiPauseCircle, FiUsers } from 'react-icons/fi'
 import { useAuth } from '@/auth/useAuth'
-import { PageHeader, State, StatusBadge } from '@/shared/ui'
+import {
+  AlertPopup, Avatar, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard, StatusBadge,
+} from '@/shared/ui'
+import { ROLES } from '@/constants/roleAccess'
 import { formatDate } from '@/utils/formatDate'
-import { usePosts } from '@/modules/Posts/queries/postQueries'
-import { PLATFORMS } from '@/constants'
-const trend = [31, 28, 35, 33, 41, 38, 45, 42] // demo data: backend me stats endpoint nahi hai
-const line = trend.map((v, i) => `${i ? 'L' : 'M'}${(i * 700) / 7},${200 - v * 3.6}`).join(' ')
-export default function Dashboard() {
-  const { user } = useAuth()
-  const query = usePosts()
-  const posts = query.data ?? []
-  const targets = posts.flatMap((p) => p.platforms)
-  const count = (s) => targets.filter((t) => t.status === s).length
-  const done = count('published') + count('failed')
-  const rate = done ? Math.round((count('published') / done) * 100) : 0
+import { getApiErrorMessage } from '@/services/axiosInstance'
+import { useCustomerCount, useCustomers } from '@/modules/Customers/queries/customerQueries'
+
+const getGreeting = () => {
   const hour = new Date().getHours()
-  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+function SuperAdminDashboard({ name }) {
+  const totalQ = useCustomerCount('ALL')
+  const pendingQ = useCustomerCount('PENDING')
+  const approvedQ = useCustomerCount('APPROVED')
+  const suspendedQ = useCustomerCount('SUSPENDED')
+  const latestPendingQ = useCustomers({ status: 'PENDING', page: 1, limit: 5 })
+
+  const countsLoading = totalQ.isLoading || pendingQ.isLoading || approvedQ.isLoading || suspendedQ.isLoading
+  const countsError = totalQ.isError || pendingQ.isError || approvedQ.isError || suspendedQ.isError
+  const missingAllMeta = totalQ.isSuccess && !totalQ.data?.hasMeta
+  const pendingRows = latestPendingQ.data?.data ?? []
+
   return (
     <>
-      <PageHeader title={`${greet}, ${user.name}`} subtitle={`${count('scheduled')} scheduled and ${count('failed')} failed publishes need your eye.`}>
-        <Link to="/calendar" className="flex h-11 items-center gap-2 rounded-full border border-line bg-glass px-5 text-sm"><CalendarDays className="size-4" />Calendar</Link>
-        <Link to="/posts/create" className="flex h-11 items-center gap-2 rounded-full bg-mint px-5 text-sm font-semibold text-forest"><Plus className="size-4" />Create post</Link>
+      <PageHeader
+        title={`${getGreeting()}, ${name || 'Super Admin'}`}
+        subtitle="Customer accounts overview powered by live admin API."
+      >
+        <Link
+          to="/customers"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-linear-to-br from-mint2 to-mint px-5 text-sm font-semibold text-primary-fg shadow-md"
+        >
+          Manage customers <FiArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </PageHeader>
-      <div className="grid gap-4 xl:grid-cols-3">
-        <section className="card xl:col-span-2"><p className="text-sm text-gold dark:text-gold">Publishing activity (sample data)</p><p className="font-display text-3xl font-semibold">{trend.at(-1)} posts</p>
-          <svg viewBox="-4 0 708 204" className="mt-4 w-full text-emerald-600 dark:text-mint" role="img" aria-label="Posts per month, May to December">
-            <path d={`${line} L700,200 L0,200Z`} fill="currentColor" opacity=".18" />
-            <motion.path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1 }} />
-          </svg>
-          <div className="flex justify-between text-xs text-soft">{'May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((m) => <span key={m}>{m}</span>)}</div></section>
-        <section className="card text-center"><h2 className="text-left font-semibold">Success rate</h2>
-          <svg viewBox="0 0 200 120" className="mx-auto mt-6 w-full max-w-72" role="img" aria-label={`${rate}% published successfully`}>
-            <path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--line)" strokeWidth="14" strokeLinecap="round" />
-            <motion.path d="M20 100a80 80 0 0 1 160 0" fill="none" stroke="var(--hue)" strokeWidth="14" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: rate / 100 }} />
-            <text x="100" y="95" textAnchor="middle" fill="currentColor" className="font-display text-2xl font-semibold">{rate}%</text>
-          </svg><p className="text-sm text-soft">{count('published')} published of {done} finished attempts</p></section>
-      </div>
-      <div className="my-4 grid grid-cols-2 gap-4 lg:grid-cols-4">{['scheduled', 'published', 'failed', 'draft'].map((s) => (
-        <div key={s} className="card"><p className="text-sm capitalize text-soft">{s}</p><p className="font-display text-3xl font-semibold">{count(s)}</p></div>
-      ))}</div>
-      <h2 className="mb-3 font-semibold">Recent posts</h2>
-      <State query={query} empty="No posts yet.">
-        <div className="card">{posts.slice(0, 5).map((p) => (
-          <div key={p.id} className="flex flex-wrap items-center gap-3 border-b border-line py-3 last:border-0"><div className="mr-auto"><p className="font-semibold">{p.title}</p><p className="text-sm text-soft">{formatDate(p.scheduledAt)}</p></div>
-            {p.platforms.map((x) => <StatusBadge key={x.id} status={x.status} label={PLATFORMS[x.platform]} />)}</div>
-        ))}</div>
-      </State>
+
+      {missingAllMeta && (
+        <AlertPopup
+          variant="warning"
+          title="Meta missing on All customers list"
+          message="GET /admin/customers (without status) did not return meta.total, so the Total card shows the current page count."
+          className="mb-4"
+        />
+      )}
+
+      {countsError ? (
+        <ErrorState
+          title="Could not load customer counts"
+          description={getApiErrorMessage(totalQ.error || pendingQ.error || approvedQ.error || suspendedQ.error)}
+          onRetry={() => {
+            totalQ.refetch()
+            pendingQ.refetch()
+            approvedQ.refetch()
+            suspendedQ.refetch()
+          }}
+          className="mb-5"
+        />
+      ) : countsLoading ? (
+        <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-3xl" />)}
+        </div>
+      ) : (
+        <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard label="Total customers" value={totalQ.data?.total ?? 0} icon={FiUsers} />
+          <StatCard label="Pending" value={pendingQ.data?.total ?? 0} icon={FiClock} />
+          <StatCard label="Approved" value={approvedQ.data?.total ?? 0} icon={FiCheckCircle} />
+          <StatCard label="Suspended" value={suspendedQ.data?.total ?? 0} icon={FiPauseCircle} />
+        </div>
+      )}
+
+      <Card
+        title="Latest pending customers"
+        subtitle="Up to 5 accounts awaiting approval"
+        actions={
+          <Link to="/customers" className="text-xs font-semibold text-secondary hover:underline dark:text-primary">
+            View all
+          </Link>
+        }
+      >
+        {latestPendingQ.isLoading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
+          </div>
+        ) : latestPendingQ.isError ? (
+          <ErrorState
+            title="Could not load pending customers"
+            description={getApiErrorMessage(latestPendingQ.error)}
+            onRetry={() => latestPendingQ.refetch()}
+            className="!border-0 !bg-transparent !py-4 !shadow-none"
+          />
+        ) : !pendingRows.length ? (
+          <EmptyState
+            icon={FiCheckCircle}
+            title="No pending customers"
+            description="All customer registrations have been reviewed."
+            className="!border-0 !bg-transparent !py-6 !shadow-none"
+          />
+        ) : (
+          <ul className="divide-y divide-border">
+            {pendingRows.map((c) => {
+              const owner = c.memberships?.[0]?.user ?? {}
+              return (
+                <li key={c.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <Avatar name={c.name || owner.name} size="sm" />
+                  <div className="mr-auto min-w-0">
+                    <p className="truncate text-sm font-semibold text-text">{c.name}</p>
+                    <p className="truncate text-xs text-muted">{owner.email || '—'}</p>
+                  </div>
+                  <span className="text-xs text-muted">{c.createdAt ? formatDate(c.createdAt) : '—'}</span>
+                  <StatusBadge status={c.status} />
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Card>
+    </>
+  )
+}
+
+export default function Dashboard() {
+  const { user } = useAuth()
+  if (user?.role === ROLES.SUPER_ADMIN) {
+    return <SuperAdminDashboard name={user.name} />
+  }
+
+  return (
+    <>
+      <PageHeader
+        title={`${getGreeting()}, ${user?.name || 'Customer'}`}
+        subtitle="Your dashboard will show live posts and analytics once those APIs are connected."
+      />
+      <EmptyState
+        icon={FiInbox}
+        title="No dashboard data yet"
+        description="Posts, accounts, and analytics modules are coming soon. Manage your account from Profile."
+      />
     </>
   )
 }

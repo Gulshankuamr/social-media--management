@@ -19,7 +19,7 @@ const MediaLibrary = lazy(() => import('@/modules/Media/pages/MediaLibrary'))
 const PublishStatus = lazy(() => import('@/modules/Status/pages/PublishStatus'))
 const UserList = lazy(() => import('@/modules/Users/pages/UserList'))
 const Profile = lazy(() => import('@/modules/Profile/pages/Profile'))
-const Approvals = lazy(() => import('@/modules/Approvals/pages/Approvals'))
+const Customers = lazy(() => import('@/modules/Customers/pages/Customers'))
 const UiKit = lazy(() => import('@/modules/UiKit/pages/UiKit'))
 
 const PageLoader = () => (
@@ -48,7 +48,7 @@ export default function AppRoutes() {
         <Route element={<DashboardLayout />}>
           <Route path={R.HOME} element={<RoleGuard><Dashboard /></RoleGuard>} />
           <Route path="/profile" element={<RoleGuard><Profile /></RoleGuard>} />
-          <Route path="/approvals" element={<RoleGuard><Approvals /></RoleGuard>} />
+          <Route path="/customers" element={<RoleGuard><Customers /></RoleGuard>} />
           <Route path={R.ACCOUNTS} element={<RoleGuard><AccountList /></RoleGuard>} />
           <Route path={R.POSTS} element={<RoleGuard><PostList /></RoleGuard>} />
           <Route path={R.NEW_POST} element={<RoleGuard><PostEditor /></RoleGuard>} />

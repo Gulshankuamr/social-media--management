@@ -11,6 +11,13 @@ export const API = {
   CUSTOMER_PROFILE: '/customer/profile',
   CUSTOMER_PASSWORD: '/customer/profile/password',
 
+  // Admin - Customers
+  ADMIN_CUSTOMERS: '/admin/customers',
+  ADMIN_CUSTOMER: (id) => `/admin/customers/${id}`,
+  ADMIN_CUSTOMER_APPROVE: (id) => `/admin/customers/${id}/approve`,
+  ADMIN_CUSTOMER_REJECT: (id) => `/admin/customers/${id}/reject`,
+  ADMIN_CUSTOMER_STATUS: (id) => `/admin/customers/${id}/status`,
+
   // Social Accounts
   ACCOUNTS: '/social-accounts',
   ACCOUNT: (id) => `/social-accounts/${id}`,

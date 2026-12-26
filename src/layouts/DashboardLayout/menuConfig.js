@@ -1,17 +1,13 @@
-import {
-  FiHome, FiEdit3, FiCalendar, FiShare2, FiList, FiGrid,
-  FiImage, FiActivity, FiUsers, FiUserCheck,
-} from 'react-icons/fi'
+import { FiHome, FiUserCheck, FiGrid, FiUser } from 'react-icons/fi'
 
+/* Single source of truth for sidebar & mobile nav items.
+ * Filtered at runtime by roleAccess.js (hasRoleAccess).
+ */
 export const menu = [
-  { title: 'Dashboard', path: '/', icon: FiHome },
-  { title: 'Social Accounts', path: '/accounts', icon: FiShare2 },
-  { title: 'Posts', path: '/posts', icon: FiEdit3, children: [['All posts', '/posts'], ['Create post', '/posts/create']] },
-  { title: 'Media', path: '/media', icon: FiImage },
-  { title: 'Calendar', path: '/calendar', icon: FiCalendar },
-  { title: 'Publishing Status', path: '/status', icon: FiActivity },
-  { title: 'Logs', path: '/logs', icon: FiList },
-  { title: 'Approvals', path: '/approvals', icon: FiUserCheck },
-  { title: 'Users & Roles', path: '/users', icon: FiUsers },
-  { title: 'UI Kit', path: '/ui-kit', icon: FiGrid },
+  { title: 'Dashboard', path: '/', icon: FiHome, group: 'Overview' },
+  { title: 'Customers', path: '/customers', icon: FiUserCheck, group: 'Management', badgeKey: 'pendingCustomers' },
+  { title: 'Profile', path: '/profile', icon: FiUser, group: 'Account', sidebarHidden: true },
+  ...(import.meta.env.DEV
+    ? [{ title: 'UI Kit', path: '/ui-kit', icon: FiGrid, group: 'Developer', pushBottom: true }]
+    : []),
 ]

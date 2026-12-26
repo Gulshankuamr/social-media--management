@@ -1,10 +1,11 @@
 import axios from 'axios'
 import { API } from '@/constants/apiEndpoints'
 import { tokenStorage } from './../auth/tokenStorage'
+import { getServerMessage } from '@/utils/serverErrors'
 
 export const isMock = import.meta.env.VITE_USE_MOCK !== 'false'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '/api/v1'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -12,7 +13,7 @@ const api = axios.create({
   withCredentials: true,
 })
 
-const NO_REFRESH_PATHS = [API.LOGIN, API.REGISTER, API.REFRESH, API.LOGOUT]
+const NO_REFRESH_PATHS = [API.LOGIN, API.REGISTER, API.REFRESH, API.LOGOUT, API.CUSTOMER_PASSWORD]
 
 const shouldSkipRefresh = (url = '') => NO_REFRESH_PATHS.some((path) => url.includes(path))
 
@@ -74,15 +75,7 @@ api.interceptors.response.use(
 /* Extract data payload safely */
 export const unwrap = (p) => p.then((r) => r.data?.data ?? r.data)
 
-/* Defensive error message extraction */
-export function getApiErrorMessage(error, fallback = 'Something went wrong') {
-  const data = error?.response?.data
-  if (typeof data === 'string' && data.trim()) return data
-  if (typeof data?.message === 'string' && data.message.trim()) return data.message
-  if (Array.isArray(data?.message) && data.message.length) return String(data.message[0])
-  if (typeof data?.error === 'string' && data.error.trim()) return data.error
-  if (typeof error?.message === 'string' && error.message.trim()) return error.message
-  return fallback
-}
+/* Re-export unified backend message helper */
+export const getApiErrorMessage = getServerMessage
 
 export default api

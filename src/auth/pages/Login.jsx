@@ -13,13 +13,15 @@ function Panel({ title, text, action, onClick, className }) {
     <div className={`pointer-events-auto text-center text-white ${className}`}>
       <h2 className="text-2xl font-bold">{title}</h2>
       <p className="mx-auto my-3 max-w-xs text-sm">{text}</p>
-      <button
-        type="button"
-        onClick={onClick}
-        className="cursor-pointer rounded-full border-2 border-white px-8 py-2 text-xs font-bold uppercase transition hover:bg-white hover:text-black"
-      >
-        {action}
-      </button>
+      {action && (
+        <button
+          type="button"
+          onClick={onClick}
+          className="cursor-pointer rounded-full border-2 border-white px-8 py-2 text-xs font-bold uppercase transition hover:bg-white hover:text-black"
+        >
+          {action}
+        </button>
+      )}
     </div>
   )
 }
@@ -27,15 +29,23 @@ function Panel({ title, text, action, onClick, className }) {
 export default function Login() {
   const { user } = useAuth()
   const [isSignup, setSignup] = useState(false)
+  const [loginType, setLoginType] = useState('customer')
   const [signupMessage, setSignupMessage] = useState('')
 
   if (user) return <Navigate to={getHomeRoute(user.role)} replace />
+
+  const isAdmin = !isSignup && loginType === 'admin'
+
+  const goToSignin = () => {
+    setLoginType('customer')
+    setSignup(false)
+  }
 
   const handleRegisterSuccess = (msg) => {
     const message = msg || 'Account created. Please wait for approval, then sign in.'
     setSignupMessage(message)
     toast.success(message)
-    setSignup(false)
+    goToSignin()
   }
 
   return (
@@ -48,6 +58,8 @@ export default function Login() {
             <div key={mode} inert={!active} className={`col-start-1 row-start-1 self-center ${fade} ${active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
               <AuthForm
                 mode={mode}
+                loginType={loginType}
+                onLoginTypeChange={setLoginType}
                 successMessage={mode === 'login' ? signupMessage : ''}
                 onRegisterSuccess={handleRegisterSuccess}
               />
@@ -62,17 +74,40 @@ export default function Login() {
         style={{ clipPath: `circle(177.3% at ${isSignup ? '193.4%' : '-93.4%'} -32.8%)` }}
       >
         <div inert={isSignup} className={`absolute inset-y-0 left-0 grid w-[46%] place-items-center px-6 ${slide} ${isSignup ? '-translate-x-[150%]' : ''}`}>
-          <Panel title="New here?" text="Join us today and start planning your posts. Create your account in seconds!" action="Sign up" onClick={() => { setSignupMessage(''); setSignup(true) }} />
+          {isAdmin ? (
+            <Panel
+              title="Admin access"
+              text="Manage customers, approvals and account status."
+            />
+          ) : (
+            <Panel
+              title="New here?"
+              text="Join us today and start planning your posts. Create your account in seconds!"
+              action="Sign up"
+              onClick={() => { setSignupMessage(''); setSignup(true) }}
+            />
+          )}
         </div>
         <div inert={!isSignup} className={`absolute inset-y-0 right-0 grid w-[46%] place-items-center px-6 ${slide} ${isSignup ? '' : 'translate-x-[150%]'}`}>
-          <Panel title="One of us?" text="Welcome back! Sign in to continue your journey with us." action="Sign in" onClick={() => setSignup(false)} />
+          <Panel
+            title="One of us?"
+            text="Welcome back! Sign in to continue your journey with us."
+            action="Sign in"
+            onClick={goToSignin}
+          />
         </div>
       </div>
 
-      {/* Mobile switch */}
-      <button type="button" onClick={() => setSignup(!isSignup)} className="w-full cursor-pointer bg-(--hue) p-4 text-sm font-bold text-white md:hidden">
-        {isSignup ? 'One of us? Sign in' : 'New here? Sign up'}
-      </button>
+      {/* Mobile switch (hidden on Admin tab since Sign up is Customer-only) */}
+      {!isAdmin && (
+        <button
+          type="button"
+          onClick={() => (isSignup ? goToSignin() : setSignup(true))}
+          className="w-full cursor-pointer bg-(--hue) p-4 text-sm font-bold text-white md:hidden"
+        >
+          {isSignup ? 'One of us? Sign in' : 'New here? Sign up'}
+        </button>
+      )}
     </div>
   )
 }

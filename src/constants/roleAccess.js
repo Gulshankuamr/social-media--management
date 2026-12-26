@@ -8,13 +8,21 @@ export const ROLE_HOME = {
   [ROLES.OWNER]: '/',
 }
 
+const SUPER_ADMIN_ROUTES = [
+  '/',
+  '/customers',
+  '/profile',
+  ...(import.meta.env.DEV ? ['/ui-kit'] : []),
+]
+
 /* Single source of truth for route guards and sidebar visibility.
- * SUPER_ADMIN sees everything ('*').
- * OWNER (customer) sees only Dashboard ('/') and Profile ('/profile').
+ * SUPER_ADMIN: Dashboard, Customers, Profile (+ UI Kit in DEV only).
+ * OWNER: Dashboard and Profile only.
+ * All other modules are blocked (code kept intact).
  * Unknown roles have NO access.
  */
 export const ROLE_ACCESS = {
-  [ROLES.SUPER_ADMIN]: '*',
+  [ROLES.SUPER_ADMIN]: SUPER_ADMIN_ROUTES,
   [ROLES.OWNER]: ['/', '/profile'],
 }
 
